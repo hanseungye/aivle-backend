@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 
 @Service
 @Transactional(readOnly = true)
@@ -72,6 +73,71 @@ public class BookService {
         Book savedBook = bookRepository.save(book);
 
         return new BookResponse(savedBook);
+    }
+
+    // 도서 부분 수정
+    @Transactional
+    public BookResponse updateBook(Long id, Map<String, Object> request) {
+
+        // 기존 도서 조회
+        Book book = findBookById(id);
+
+        Instant now = Instant.now();
+
+        // 제목 수정
+        if (request.containsKey("title")) {
+            book.setTitle((String) request.get("title"));
+        }
+
+        // 저자 수정
+        if (request.containsKey("author")) {
+            book.setAuthor((String) request.get("author"));
+        }
+
+        // 본문 수정
+        if (request.containsKey("content")) {
+            book.setContent((String) request.get("content"));
+        }
+
+        // 표지 이미지 수정
+        if (request.containsKey("coverImageUrl")) {
+            book.setCoverImageUrl((String) request.get("coverImageUrl"));
+        }
+
+        // 표지 출처 수정
+        if (request.containsKey("coverSource")) {
+            book.setCoverSource((String) request.get("coverSource"));
+        }
+
+        // 별점 수정 및 초기화
+        if (request.containsKey("rating")) {
+            book.setRating((Integer) request.get("rating"));
+        }
+
+        // 한줄평 수정
+        if (request.containsKey("oneLineReview")) {
+            book.setOneLineReview((String) request.get("oneLineReview"));
+        }
+
+        // 독서 상태 수정
+        if (request.containsKey("readingStatus")) {
+
+            ReadingStatus status = ReadingStatus.valueOf(
+                    (String) request.get("readingStatus")
+            );
+
+            // 기존 독서 상태와 다를 경우에만 날짜 계산
+            if (book.getReadingStatus() != status) {
+                book.setReadingStatus(status);
+                applyReadingStatus(book, now);
+            }
+        }
+
+        // 수정일 갱신
+        book.setUpdatedAt(now);
+
+        // 수정된 도서 반환
+        return new BookResponse(bookRepository.save(book));
     }
 
 
