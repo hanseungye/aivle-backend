@@ -16,7 +16,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class BookController {
     private final BookService bookService;
-    private final BookSearchApi bookSearchApi;
+    
 
     //서적 목록 전체 조회
     @GetMapping("/books")
@@ -52,16 +52,6 @@ public class BookController {
         return ResponseEntity.noContent().build();
     }
 
-    //카카오 도서 검색
-    @GetMapping("/book-search")
-    public Map<String, Object> searchBooks(
-            @RequestParam String query,
-            @RequestParam String target,
-            @RequestParam int size
-    ) {
-        return bookSearchApi.searchBooks(query, target, size);
-    }
-
     //AI 표지 생성
     @PostMapping("/covers")
     public Map<String, String> generateBookCover(
@@ -70,7 +60,8 @@ public class BookController {
         String prompt = (String) request.get("prompt");
         String quality = (String) request.getOrDefault("quality", "medium");
 
-        String imageUrl = coverService.generateCover(prompt, quality);
+        //이게 북서비스가 맞나...
+        String imageUrl = bookService.generateCover(prompt, quality);
 
         return Map.of("imageUrl", imageUrl);
     }
