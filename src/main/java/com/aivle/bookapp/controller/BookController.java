@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+//DTO 적용 이전
 @RestController
 @RequiredArgsConstructor
 public class BookController {
