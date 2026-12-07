@@ -301,7 +301,7 @@ public enum ErrorCode {
     // 외부 API 호출에 실패한 경우
     EXTERNAL_API_ERROR(
             HttpStatus.BAD_GATEWAY,
-            "외부 API 호출 중 오류가 발생했습니다."
+            "외부 도서 검색 서비스 호출에 실패했습니다."
     );
 
 
