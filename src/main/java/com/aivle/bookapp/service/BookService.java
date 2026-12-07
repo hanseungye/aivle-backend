@@ -1,41 +1,38 @@
 package com.aivle.bookapp.service;
 
 import com.aivle.bookapp.dto.BookCreateRequest;
-import com.aivle.bookapp.entity.ReadingStatus;
-import java.time.Instant;
-import com.aivle.bookapp.entity.Book;
-import com.aivle.bookapp.repository.BookRepository;
+import com.aivle.bookapp.dto.BookUpdateRequest;
 import com.aivle.bookapp.dto.BookResponse;
+import com.aivle.bookapp.entity.Book;
+import com.aivle.bookapp.entity.ContentSource;
+import com.aivle.bookapp.repository.BookRepository;
 import com.aivle.bookapp.exception.BookNotFoundException;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Map;
 
 @Service
+@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class BookService {
 
     private final BookRepository bookRepository;
 
-    public BookService(BookRepository bookRepository) {
-        this.bookRepository = bookRepository;
-    }
-
-    // 전체 도서 조회
+    // 전체 도서 조회 (최신 등록순)
     public List<BookResponse> getBooks() {
         return bookRepository.findAllByOrderByCreatedAtDesc()
                 .stream()
-                .map(BookResponse::new)
+                .map(BookResponse::from)
                 .toList();
     }
 
     // 특정 도서 조회
     public BookResponse getBook(Long id) {
         Book book = findBookById(id);
-        return new BookResponse(book);
+        return BookResponse.from(book);
     }
 
     // 도서 등록
@@ -44,102 +41,103 @@ public class BookService {
 
         Book book = new Book();
 
-        // 기본 도서 정보
-        book.setTitle(request.getTitle());
-        book.setAuthor(request.getAuthor());
-        book.setContent(request.getContent());
+        // 필수 도서 정보
+        book.setTitle(request.title().trim());
+        book.setAuthor(request.author().trim());
+        book.setContent(request.content().trim());
 
         // 표지 및 외부 도서 정보
-        book.setCoverImageUrl(request.getCoverImageUrl());
-        book.setCoverSource(request.getCoverSource());
-        book.setContentSource(request.getContentSource());
-        book.setIsbn(request.getIsbn());
-        book.setSourceUrl(request.getSourceUrl());
+        if (request.coverImageUrl() != null) {
+            book.setCoverImageUrl(request.coverImageUrl());
+        }
+
+        if (request.coverSource() != null) {
+            book.setCoverSource(request.coverSource());
+        }
+
+        if (request.contentSource() != null) {
+            book.setContentSource(request.contentSource());
+        }
+
+        if (request.isbn() != null) {
+            book.setIsbn(request.isbn());
+        }
+
+        if (request.sourceUrl() != null) {
+            book.setSourceUrl(request.sourceUrl());
+        }
 
         // 독서 기록
-        book.setReadingStatus(request.getReadingStatus());
-        book.setRating(request.getRating());
-        book.setOneLineReview(request.getOneLineReview());
+        book.setRating(request.rating());
 
-        // 등록일 및 수정일 설정
-        Instant now = Instant.now();
-        book.setCreatedAt(now);
-        book.setUpdatedAt(now);
+        if (request.oneLineReview() != null) {
+            book.setOneLineReview(request.oneLineReview().trim());
+        }
 
-        // 독서 상태에 따른 날짜 계산
-        applyReadingStatus(book, now);
+        // 독서 상태 및 날짜 계산
+        if (request.readingStatus() != null) {
+            book.changeReadingStatus(request.readingStatus());
+        }
 
-        // 도서 저장
-        Book savedBook = bookRepository.save(book);
-
-        return new BookResponse(savedBook);
+        // 도서 저장 및 응답 DTO 변환
+        return BookResponse.from(bookRepository.saveAndFlush(book));
     }
 
     // 도서 부분 수정
     @Transactional
-    public BookResponse updateBook(Long id, Map<String, Object> request) {
+    public BookResponse updateBook(Long id, BookUpdateRequest request) {
 
-        // 기존 도서 조회
         Book book = findBookById(id);
 
-        Instant now = Instant.now();
-
         // 제목 수정
-        if (request.containsKey("title")) {
-            book.setTitle((String) request.get("title"));
+        if (request.title() != null) {
+            book.setTitle(request.title().trim());
         }
 
         // 저자 수정
-        if (request.containsKey("author")) {
-            book.setAuthor((String) request.get("author"));
+        if (request.author() != null) {
+            book.setAuthor(request.author().trim());
         }
 
-        // 본문 수정
-        if (request.containsKey("content")) {
-            book.setContent((String) request.get("content"));
-        }
+        // 본문 수정 및 출처 변경
+        if (request.content() != null) {
+            String content = request.content().trim();
 
-        // 표지 이미지 수정
-        if (request.containsKey("coverImageUrl")) {
-            book.setCoverImageUrl((String) request.get("coverImageUrl"));
-        }
-
-        // 표지 출처 수정
-        if (request.containsKey("coverSource")) {
-            book.setCoverSource((String) request.get("coverSource"));
-        }
-
-        // 별점 수정 및 초기화
-        if (request.containsKey("rating")) {
-            book.setRating((Integer) request.get("rating"));
-        }
-
-        // 한줄평 수정
-        if (request.containsKey("oneLineReview")) {
-            book.setOneLineReview((String) request.get("oneLineReview"));
-        }
-
-        // 독서 상태 수정
-        if (request.containsKey("readingStatus")) {
-
-            ReadingStatus status = ReadingStatus.valueOf(
-                    (String) request.get("readingStatus")
-            );
-
-            // 기존 독서 상태와 다를 경우에만 날짜 계산
-            if (book.getReadingStatus() != status) {
-                book.setReadingStatus(status);
-                applyReadingStatus(book, now);
+            if (!content.equals(book.getContent())) {
+                book.setContent(content);
+                book.setContentSource(ContentSource.USER);
             }
         }
 
-        // 수정일 갱신
-        book.setUpdatedAt(now);
+        // 표지 이미지 수정
+        if (request.coverImageUrl() != null) {
+            book.setCoverImageUrl(request.coverImageUrl());
+        }
+
+        // 표지 출처 수정
+        if (request.coverSource() != null) {
+            book.setCoverSource(request.coverSource());
+        }
+
+        // 별점 수정
+        if (request.rating() != null) {
+            book.setRating(request.rating());
+        }
+
+        // 한줄평 수정
+        if (request.oneLineReview() != null) {
+            book.setOneLineReview(request.oneLineReview().trim());
+        }
+
+        // 독서 상태가 실제로 변경된 경우 날짜 계산
+        if (request.readingStatus() != null
+                && request.readingStatus() != book.getReadingStatus()) {
+            book.changeReadingStatus(request.readingStatus());
+        }
 
         // 수정된 도서 반환
-        return new BookResponse(bookRepository.save(book));
+        return BookResponse.from(bookRepository.saveAndFlush(book));
     }
-
 
     // 도서 삭제
     @Transactional
@@ -153,32 +151,4 @@ public class BookService {
         return bookRepository.findById(id)
                 .orElseThrow(() -> new BookNotFoundException(id));
     }
-
-    // 독서 상태에 따른 날짜 자동 계산
-    private void applyReadingStatus(Book book, Instant now) {
-
-        switch (book.getReadingStatus()) {
-
-            case unread:
-                book.setStartedAt(null);
-                book.setFinishedAt(null);
-                break;
-
-            case reading:
-                if (book.getStartedAt() == null) {
-                    book.setStartedAt(now);
-                }
-                book.setFinishedAt(null);
-                break;
-
-            case completed:
-                if (book.getStartedAt() == null) {
-                    book.setStartedAt(now);
-                }
-                book.setFinishedAt(now);
-                break;
-        }
-    }
-
-
 }
