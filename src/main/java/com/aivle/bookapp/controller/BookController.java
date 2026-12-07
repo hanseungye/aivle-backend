@@ -1,31 +1,32 @@
 package com.aivle.bookapp.controller;
 
+import com.aivle.bookapp.dto.BookCreateRequest;
+import com.aivle.bookapp.dto.BookResponse;
+import com.aivle.bookapp.dto.BookUpdateRequest;
+import com.aivle.bookapp.service.BookService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-
 import java.util.List;
-import java.util.Map;
+//import java.util.Map;
 
-//DTO 적용 이전
 @RestController
 @RequiredArgsConstructor
 public class BookController {
     private final BookService bookService;
     
-
     //서적 목록 전체 조회
     @GetMapping("/books")
-    public List<Book> getBooks(){
+    public List<BookResponse> getBooks(){
         return bookService.getBooks();
     }
 
     //서적 상세 조회
     @GetMapping("/books/{id}")
-    public Book getBook(@PathVariable Long id){
+    public BookResponse getBook(@PathVariable Long id){
         return bookService.getBook(id);
     }
 
@@ -33,15 +34,20 @@ public class BookController {
 
     //서적 신규 등록
     @PostMapping("/books")
-    public Book createBook(@Valid @RequestBody Book book){
-        Book saved = bookService.createBook(book);
+    public ResponseEntity<BookResponse> createBook(
+            @Valid @RequestBody BookCreateRequest request
+    ) {
+        BookResponse saved = bookService.createBook(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
     //서적 수정
     @PatchMapping("/books/{id}")
-    public Book updateBook(@PathVariable Long id, @Valid @RequestBody Book book){
-        return bookService.updateBook(id, book);
+    public BookResponse updateBook(
+            @PathVariable Long id,
+            @Valid @RequestBody BookUpdateRequest request
+    ) {
+        return bookService.updateBook(id, request);
     }
     
     //서적 삭제
@@ -52,6 +58,7 @@ public class BookController {
     }
 
     //AI 표지 생성
+    /* //일단 주석처리
     @PostMapping("/covers")
     public Map<String, String> generateBookCover(
             @RequestBody Map<String, Object> request
@@ -63,6 +70,6 @@ public class BookController {
         String imageUrl = bookService.generateCover(prompt, quality);
 
         return Map.of("imageUrl", imageUrl);
-    }
+    }*/
     
 }

@@ -1,12 +1,10 @@
 package com.aivle.bookapp.controller;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.*;
 
-//DTO 적용 이전
+//DTO 적용 이전, bookSearchService가 미구현이라 주석처리
+/* 
 @RestController
 @RequiredArgsConstructor
 public class BookSearchController {
@@ -23,3 +21,4 @@ public class BookSearchController {
         return bookSearchService.searchBooks(query, target, size);
     }
 }
+*/
