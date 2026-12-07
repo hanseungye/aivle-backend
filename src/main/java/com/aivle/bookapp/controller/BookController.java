@@ -19,13 +19,13 @@ public class BookController {
     private final BookService bookService;
     
     //서적 목록 전체 조회
-    @GetMapping("/books")
+    @GetMapping("/api/books")
     public List<BookResponse> getBooks(){
         return bookService.getBooks();
     }
 
     //서적 상세 조회
-    @GetMapping("/books/{id}")
+    @GetMapping("/api/books/{id}")
     public BookResponse getBook(@PathVariable Long id){
         return bookService.getBook(id);
     }
@@ -33,7 +33,7 @@ public class BookController {
     //book title을 통한 검색 API 추가할 필요성 있나?
 
     //서적 신규 등록
-    @PostMapping("/books")
+    @PostMapping("/api/books")
     public ResponseEntity<BookResponse> createBook(
             @Valid @RequestBody BookCreateRequest request
     ) {
@@ -42,7 +42,7 @@ public class BookController {
     }
 
     //서적 수정
-    @PatchMapping("/books/{id}")
+    @PatchMapping("/api/books/{id}")
     public BookResponse updateBook(
             @PathVariable Long id,
             @Valid @RequestBody BookUpdateRequest request
@@ -51,7 +51,7 @@ public class BookController {
     }
     
     //서적 삭제
-    @DeleteMapping("/books/{id}")
+    @DeleteMapping("/api/books/{id}")
     public ResponseEntity<Void> deleteBook(@PathVariable Long id){
         bookService.deleteBook(id);
         return ResponseEntity.noContent().build();
@@ -59,7 +59,7 @@ public class BookController {
 
     //AI 표지 생성
     /* //일단 주석처리
-    @PostMapping("/covers")
+    @PostMapping("/api/covers")
     public Map<String, String> generateBookCover(
             @RequestBody Map<String, Object> request
     ) {

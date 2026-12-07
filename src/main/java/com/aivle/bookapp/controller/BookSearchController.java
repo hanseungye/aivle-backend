@@ -12,7 +12,7 @@ public class BookSearchController {
     private final BookSearchService bookSearchService;
 
     //카카오 도서 검색
-    @GetMapping("/book-search")
+    @GetMapping("/api/book-search")
     public Map<String, Object> searchBooks(
             @RequestParam String query,
             @RequestParam String target,
