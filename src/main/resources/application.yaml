@@ -16,3 +16,6 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
+kakao:
+  rest-key: ${KAKAO_REST_KEY:}
