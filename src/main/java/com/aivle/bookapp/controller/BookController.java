@@ -2,12 +2,10 @@ package com.aivle.bookapp.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+
 
 import java.util.List;
 import java.util.Map;
@@ -36,7 +34,7 @@ public class BookController {
     //서적 신규 등록
     @PostMapping("/books")
     public Book createBook(@Valid @RequestBody Book book){
-        Book saved bookService.createBook(book);
+        Book saved = bookService.createBook(book);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
