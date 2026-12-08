@@ -2,8 +2,10 @@ package com.aivle.bookapp.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -318,18 +320,31 @@ public class GlobalExceptionHandler
     // ==================================================
     // 06. DATABASE - 데이터베이스 오류
     //
+    // DB 제약조건 위반
     // DB 연결 실패
     // SQL 실행 실패
     // 데이터 저장 실패
     // 데이터 조회 실패
     // ==================================================
 
+    // DB 제약조건 위반 처리 (409)
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(
+            DataIntegrityViolationException ex,
+            HttpServletRequest request
+    ) {
+        return buildErrorResponse(
+                ErrorCode.DATA_INTEGRITY_CONFLICT,
+                request
+        );
+    }
+
+    // 기타 데이터베이스 오류 처리 (500)
     @ExceptionHandler(DataAccessException.class)
     public ResponseEntity<ErrorResponse> handleDatabaseException(
             DataAccessException ex,
             HttpServletRequest request
     ) {
-
         logger.error("데이터베이스 처리 오류", ex);
 
         return buildErrorResponse(
@@ -400,6 +415,16 @@ public class GlobalExceptionHandler
 
             case "sourceUrl" ->
                     ErrorCode.INVALID_SOURCE_URL;
+
+            // 회원 관련 입력값 검증 오류 추가
+            case "email" ->
+                    ErrorCode.INVALID_EMAIL;
+
+            case "password" ->
+                    ErrorCode.INVALID_PASSWORD;
+
+            case "nickname" ->
+                    ErrorCode.INVALID_NICKNAME;
 
             default ->
                     ErrorCode.VALIDATION_FAILED;
